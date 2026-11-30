@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b67">
+  <meta name="description" content="Sistema simples de agendamento de salas e horários.">
+  <title>Agenda Fácil</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Agenda Fácil - início">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Agenda Fácil</span>
+      </a>
+      <div id="userBar" class="user-bar" hidden>
+        <span id="userLabel" class="user-label"></span>
+        <button id="logoutButton" class="button button-ghost button-small" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalMessage" class="message" role="status" aria-live="polite" hidden></div>
+
+    <section id="authPanel" class="auth-layout" aria-labelledby="authTitle" hidden>
+      <div class="intro-panel">
+        <p class="eyebrow">ORGANIZAÇÃO SIMPLES</p>
+        <h1 id="authTitle">Agende recursos sem conflitos.</h1>
+        <p>Consulte salas e horários disponíveis, acompanhe suas reservas e evite agendamentos sobrepostos.</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Acesso à Agenda Fácil">
+          <button id="loginTab" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="loginForm">Entrar</button>
+          <button id="signupTab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="signupForm">Criar conta</button>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <h2>Bem-vindo de volta</h2>
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+          <label for="loginPassword">Senha</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="6">
+          <button class="button button-primary button-full" type="submit">Entrar</button>
+        </form>
+
+        <form id="signupForm" class="auth-form" hidden novalidate>
+          <h2>Crie sua conta</h2>
+          <label for="signupName">Nome</label>
+          <input id="signupName" name="name" type="text" autocomplete="name" required maxlength="80">
+          <label for="signupEmail">E-mail</label>
+          <input id="signupEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+          <label for="signupPassword">Senha (mínimo de 6 caracteres)</label>
+          <input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="6">
+          <button class="button button-primary button-full" type="submit">Criar conta</button>
+        </form>
+        <p id="authMessage" class="inline-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">PAINEL DE AGENDAMENTO</p>
+          <h1>Agenda</h1>
+          <p class="muted">Consulte a ocupação dos recursos e gerencie suas reservas.</p>
+        </div>
+        <span id="roleBadge" class="role-badge" hidden>Administrador</span>
+      </div>
+
+      <section class="panel" aria-labelledby="availabilityHeading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="availabilityHeading">Disponibilidade</h2>
+            <p class="muted">A visualização mostra os períodos já reservados.</p>
+          </div>
+          <div class="view-switch" role="group" aria-label="Período de visualização">
+            <button id="dayButton" class="button button-small button-outline active" type="button" aria-pressed="true">Dia</button>
+            <button id="weekButton" class="button button-small button-outline" type="button" aria-pressed="false">Semana</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="date-control">
+            <label for="viewDate">Data de referência</label>
+            <input id="viewDate" type="date">
+          </div>
+          <button id="refreshButton" class="button button-secondary" type="button">Atualizar</button>
+        </div>
+        <div id="scheduleMessage" class="inline-message" role="status" aria-live="polite"></div>
+        <div id="schedule" class="schedule-grid" aria-live="polite"></div>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel" aria-labelledby="bookingHeading">
+          <div class="panel-heading">
+            <div>
+              <h2 id="bookingHeading">Novo agendamento</h2>
+              <p class="muted">Escolha o recurso e informe o intervalo.</p>
+            </div>
+          </div>
+          <form id="bookingForm" class="booking-form" novalidate>
+            <label for="resourceSelect">Recurso</label>
+            <select id="resourceSelect" required>
+              <option value="">Carregando recursos...</option>
+            </select>
+
+            <label for="bookingTitle">Título ou finalidade</label>
+            <input id="bookingTitle" type="text" required maxlength="120" placeholder="Ex.: Reunião de equipe">
+
+            <div class="field-grid">
+              <div>
+                <label for="startAt">Início</label>
+                <input id="startAt" type="datetime-local" required>
+              </div>
+              <div>
+                <label for="endAt">Término</label>
+                <input id="endAt" type="datetime-local" required>
+              </div>
+            </div>
+
+            <p id="bookingMessage" class="inline-message" role="status" aria-live="polite"></p>
+            <div class="form-actions">
+              <button id="saveBookingButton" class="button button-primary" type="submit">Salvar agendamento</button>
+              <button id="cancelEditButton" class="button button-ghost" type="button" hidden>Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel appointments-panel" aria-labelledby="appointmentsHeading">
+          <div class="panel-heading">
+            <div>
+              <h2 id="appointmentsHeading">Meus agendamentos</h2>
+              <p id="appointmentsDescription" class="muted">Consulte, edite ou cancele suas reservas.</p>
+            </div>
+          </div>
+          <div id="appointmentsMessage" class="inline-message" role="status" aria-live="polite"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Recurso</th>
+                  <th scope="col">Agendamento</th>
+                  <th id="ownerHead" scope="col" hidden>Responsável</th>
+                  <th scope="col">Período</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsBody">
+                <tr><td colspan="5" class="empty-cell">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Agenda Fácil · MVP de agendamento</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,7 @@
+// Para desenvolvimento local, copie este arquivo para config.local.js
+// e preencha com a URL e a chave pública do seu projeto Supabase.
+// Prefira a chave sb_publishable_...; a chave anon legada também funciona.
+// A chave pública pode ficar no navegador; a segurança depende do RLS.
+export const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SUA_CHAVE_PUBLICA";
+// Em projetos legados, pode usar SUPABASE_ANON_KEY em vez da constante acima.
